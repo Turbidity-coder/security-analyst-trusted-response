@@ -37,13 +37,13 @@ Open `http://localhost:8765`. The server refuses non-loopback binding. The fixed
 - JavaScript syntax checks: `cd demo && npm run check`
 - GitHub Actions runs both validation suites on pushes and pull requests.
 
-The V2 suite currently contains 32 tests covering the domain state machine, role gates, review gates, challenge expiry/replay/session binding, credential revocation, operation binding, HTTP contract, UI handoff, and sandbox audit behavior. These tests do **not** constitute a live hardware-key E2E test or a production security certification.
+The V2 suite currently contains 32 tests covering the domain state machine, role gates, review gates, challenge expiry/replay/session binding, credential revocation, operation binding, HTTP contract, UI handoff, and sandbox audit behavior. GitHub Actions also runs a Chromium browser E2E using a CDP virtual FIDO2 authenticator. This validates the browser/API ceremony, but it is not a physical USB/NFC key test or a production security certification.
 
 ## Security boundaries and honest status
 
 - **Implemented in this repository:** local sandbox workflow, fixed synthetic event intake, human review gate, action binding, FIDO2/WebAuthn server verification adapter, CSRF/Origin checks, loopback-only demo login/reset, and audit hash-chain verification.
 - **Fail-closed when the WebAuthn package is unavailable:** registration and authorization do not silently bypass key verification.
-- **Not completed:** real USB/NFC security-key browser E2E, deployment to the original hosted website, integration with its real identity/session service, production database/transaction handling, tenant isolation, and production audit retention.
+- **Not completed:** physical USB/NFC security-key browser E2E, deployment to the original hosted website, integration with its real identity/session service, production database/transaction handling, tenant isolation, and production audit retention.
 - **Not included:** original model weights, production telemetry, customer logs, credentials, real response integrations, or private 23-category taxonomy.
 
 The local JSON audit hash chain is tamper-evident for accidental/local edits, not WORM storage or an enterprise-grade immutable audit service. Severity and confidence remain separate. An alert label or HTTP 403 is not proof of successful compromise.
