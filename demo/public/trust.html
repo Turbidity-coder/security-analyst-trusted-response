@@ -24,7 +24,7 @@
 <div class="actions"><input id="dev-password" type="password" autocomplete="current-password" placeholder="本机 TRUST_DEMO_PASSWORD" aria-label="演示登录密码"><button id="login-btn" class="btn primary">登录</button><button id="logout-btn" class="btn" disabled>退出</button></div></article>
 <article class="panel"><div class="panel-heading"><div><div class="eyebrow">KEY ENROLLMENT</div><h2>注册 FIDO2 安全密钥</h2></div><span id="credential-count" class="badge">0 把</span></div>
 <p>注册完成后，高风险处置必须通过安全密钥进行<strong>用户验证（UV）</strong>。演示优先要求跨平台认证器；系统不采集指纹。</p>
-<div class="actions"><button id="register-btn" class="btn primary" disabled>注册安全密钥</button><span id="register-hint" class="caption">请先登录</span></div></article>
+<div class="actions"><button id="register-btn" class="btn primary" disabled>注册安全密钥</button><span id="register-hint" class="caption">请先登录</span></div><div id="credential-list" class="credential-list" aria-live="polite"></div></article>
 <article class="panel" id="case-panel"><div class="panel-heading"><div><div class="eyebrow">SERVER-ISSUED CASE</div><h2>高风险告警 · 证据审核</h2></div><span class="badge warn">固定沙盒样本</span></div>
 <div class="alert-head"><div><small>事件编号</small><strong id="case-id">—</strong></div><div><small>风险级别</small><strong id="case-risk">—</strong></div><div><small>来源 IP</small><strong id="case-ip">—</strong></div></div>
 <h3 id="case-title">加载中…</h3>
