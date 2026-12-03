@@ -73,7 +73,7 @@ function render(){
   text('action-badge',a?.status||'未创建');
   text('action-digest',a?.boundDigest||'等待创建处置申请');
   enabled('apply-btn',state.loggedIn&&!!c&&c.intake?.verified===true&&c.review?.decision==='confirmed'&&!a);
-  enabled('authorize-btn',state.loggedIn&&!!a&&a.status==='pending'&&state.credentials.length>0);
+  enabled('authorize-btn',state.loggedIn&&!!a&&a.status==='pending'&&state.credentials.some(c=>!c.revoked));
   enabled('cancel-btn',state.loggedIn&&!!a&&a.status==='pending');
   if(!a){text('execution-result','尚未执行任何操作');$('execution-result').className='result'}
   if(a?.status==='executed'){
