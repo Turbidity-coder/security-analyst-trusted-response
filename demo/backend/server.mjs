@@ -297,6 +297,25 @@ function staticServe(req,res,url){
   let requested;
   try{requested=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname)}
   catch{return write(res,400,{error:'BAD_PATH_ENCODING'})}
+  if(/^\/index\.html\.br\.\d+\.b64$/.test(requested))return write(res,404,{error:'NOT_FOUND'});
+  if(requested==='/index.html'){
+    const workbenchManifest=JSON.parse(fs.readFileSync(path.join(root,'ui-assets','workbench.manifest.json'),'utf8'));
+    if(!Number.isInteger(workbenchManifest.chunks)||workbenchManifest.chunks<1||workbenchManifest.chunks>100||
+       !/^[A-Za-z0-9+/=]+$/.test(workbenchManifest.scriptHash||''))return write(res,500,{error:'WORKBENCH_ASSET_INVALID'});
+    const packed=Array.from({length:workbenchManifest.chunks},(_,i)=>fs.readFileSync(
+      path.join(publicDir,'index.html.br.'+String(i).padStart(2,'0')+'.b64'),'utf8'
+    ).trim()).join('');
+    const body=Buffer.from(packed,'base64');
+    res.writeHead(200,{
+      'Content-Type':'text/html; charset=utf-8','Content-Encoding':'br','Content-Length':body.length,
+      'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+      'X-Frame-Options':'DENY','Permissions-Policy':'camera=(), microphone=(), geolocation=()',
+      'Cross-Origin-Resource-Policy':'same-origin',
+      'Content-Security-Policy':`default-src 'self'; script-src 'self' 'sha256-${workbenchManifest.scriptHash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' http://localhost:* http://127.0.0.1:* https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`
+    });
+    if(req.method==='HEAD')return res.end();
+    return res.end(body);
+  }
   const full=path.resolve(publicDir,'.'+requested);
   if(full!==publicDir&&!full.startsWith(publicDir+path.sep))return write(res,403,{error:'BAD_PATH'});
   let stat;
@@ -311,7 +330,7 @@ function staticServe(req,res,url){
   res.writeHead(200,{
     'Content-Type':mime,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
     'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
-    'Permissions-Policy':'camera=(self), microphone=(), geolocation=()',
+    'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
     'Cross-Origin-Resource-Policy':'same-origin',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
   });

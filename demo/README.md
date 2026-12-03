@@ -7,7 +7,7 @@ This app is the runnable application prototype accompanying the repository's Evi
 Use Node.js 22+. Copy `.env.example` to `.env`, replace the local demo password with a unique 12+ character value, then:
 
 ```bash
-npm install --no-audit --fund=false
+npm ci --ignore-scripts --no-audit --fund=false
 npm run doctor
 npm run check
 npm test
@@ -31,4 +31,4 @@ The server never changes a real firewall or network policy. The only allowed tar
 
 ## Important limitations
 
-The package uses `@simplewebauthn/server` for cryptographic verification. The Trust Center also supports local credential inventory and revocation; revoked credentials are not offered for new authorization challenges. The workbench is a compact fixed-sample demo harness, not a replacement for the original hosted dashboard. If it is missing, WebAuthn routes fail closed. The repository runs domain/HTTP/UI tests plus a Chromium browser E2E using a virtual FIDO2 authenticator (`npm run test:e2e`). A physical USB/NFC security-key E2E is still required before making hardware-compatibility claims. The local JSON store and in-memory sessions/challenges are not production persistence. Do not expose this server to a network or deploy the demo login/reset routes.
+The package uses `@simplewebauthn/server` for cryptographic verification. The original full Security Analyst workbench is preserved as a Brotli-packed asset and served with a SHA-256-pinned inline script; the new Trust Center adds the trusted-response flow and local credential inventory/revocation. Use `npm run ui:restore` to reconstruct the original editable `public/index.html`, then `npm run ui:pack` after changes. The hosted production dashboard and its deployment environment are not included. If it is missing, WebAuthn routes fail closed. The repository runs domain/HTTP/UI tests plus a Chromium browser E2E using a virtual FIDO2 authenticator (`npm run test:e2e`). A physical USB/NFC security-key E2E is still required before making hardware-compatibility claims. The local JSON store and in-memory sessions/challenges are not production persistence. Do not expose this server to a network or deploy the demo login/reset routes.

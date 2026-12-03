@@ -1,6 +1,6 @@
 {
   "name": "security-analyst-trusted-response-demo",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "Loopback-only Security Analyst trusted response, WebAuthn and FIDO2 sandbox prototype",
@@ -9,13 +9,15 @@
     "start": "node --env-file=.env backend/server.mjs",
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node e2e/trusted-flow.mjs",
+    "ui:restore": "node scripts/restore-workbench.mjs",
+    "ui:pack": "node scripts/pack-workbench.mjs",
     "doctor": "node backend/doctor.mjs",
-    "check": "node --check backend/server.mjs && node --check backend/core.mjs && node --check backend/challenge.mjs && node --check backend/webauthn.mjs && node --check backend/doctor.mjs && node --check public/workbench.js && node --check public/trust.js && node --check e2e/trusted-flow.mjs"
+    "check": "node --check backend/server.mjs && node --check backend/core.mjs && node --check backend/challenge.mjs && node --check backend/webauthn.mjs && node --check backend/doctor.mjs && node --check public/workbench.js && node --check public/trust.js && node --check e2e/trusted-flow.mjs && node --check scripts/restore-workbench.mjs && node --check scripts/pack-workbench.mjs"
   },
   "dependencies": {
-    "@simplewebauthn/server": "13.2.2"
+    "@simplewebauthn/server": "13.3.3"
   },
   "devDependencies": {
-    "playwright": "1.56.1"
+    "playwright": "1.65.2"
   }
 }

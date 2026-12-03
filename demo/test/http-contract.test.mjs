@@ -54,7 +54,14 @@ test('real local HTTP workflow: no bypass of workbench or key gate, reset requir
     assert.match(response.headers.get('content-security-policy')||'',/script-src 'self'/);
     assert.doesNotMatch(response.headers.get('content-security-policy')||'',/unsafe-inline/);
     response=await fetch(origin+'/index.html');
-    assert.equal(response.status,200);assert.match(await response.text(),/trusted-response-from-alert/);
+    assert.equal(response.status,200);
+    const workbenchHtml=await response.text();
+    assert.match(workbenchHtml,/trusted-response-from-alert/);assert.match(workbenchHtml,/data-sample=\"sqli\"/);
+    const workbenchCsp=response.headers.get('content-security-policy')||'';
+    assert.match(workbenchCsp,/script-src 'self' 'sha256-[A-Za-z0-9+/=]+'/);
+    assert.doesNotMatch(workbenchCsp,/script-src[^;]*unsafe-inline/);
+    assert.match(workbenchCsp,/style-src 'self' 'unsafe-inline'/);
+    response=await fetch(origin+'/index.html.br.00.b64');assert.equal(response.status,404);
     response=await fetch(origin+'/backend/server.mjs');assert.equal(response.status,404);
     let result=await call(origin,'/api/trust/state');assert.equal(result.status,401);
     response=await fetch(origin+'/api/trust/login',{
