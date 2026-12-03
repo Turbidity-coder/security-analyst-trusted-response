@@ -19,9 +19,10 @@
 - Tightened static-page CSP by removing `unsafe-inline` and restricting connections to same-origin.
 - Added standard response security headers and request timeouts.
 - Redacts the full credential identifier from the state response.
+- Adds local credential inventory and revocation; revoked credentials are excluded from WebAuthn authorization challenges.
 - Clears session-bound pending challenges on logout.
 - Added tests for review-note tampering, target tampering, JSON content type, CSP, and external script usage.
 
 ## Local test evidence
 
-The source delivery originally recorded 25 passing automated tests. The repository's expanded suite contains 29 tests. Run `npm test` in this directory to reproduce. A passing automated suite is not proof of physical security-key E2E or production security.
+The source delivery originally recorded 25 passing automated tests. The repository's expanded suite contains 32 tests. Run `npm test` in this directory to reproduce. A passing automated suite is not proof of physical security-key E2E or production security.
