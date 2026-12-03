@@ -11,12 +11,12 @@ const bytesToB64=b=>{
   return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 };
 const toRegistrationRequest=o=>{
-  if(PublicKeyCredential.parseCreationOptionsFromJSON)return PublicKeyCredential.parseCreationOptionsFromJSON(o);
+  if(window.PublicKeyCredential?.parseCreationOptionsFromJSON)return window.PublicKeyCredential.parseCreationOptionsFromJSON(o);
   return {...o,challenge:b64ToBytes(o.challenge),user:{...o.user,id:b64ToBytes(o.user.id)},
     excludeCredentials:(o.excludeCredentials||[]).map(x=>({...x,id:b64ToBytes(x.id)}))};
 };
 const toAuthRequest=o=>{
-  if(PublicKeyCredential.parseRequestOptionsFromJSON)return PublicKeyCredential.parseRequestOptionsFromJSON(o);
+  if(window.PublicKeyCredential?.parseRequestOptionsFromJSON)return window.PublicKeyCredential.parseRequestOptionsFromJSON(o);
   return {...o,challenge:b64ToBytes(o.challenge),allowCredentials:(o.allowCredentials||[]).map(x=>({...x,id:b64ToBytes(x.id)}))};
 };
 const serializeCred=cred=>{
@@ -46,7 +46,16 @@ function render(){
   enabled('register-btn',state.loggedIn);enabled('review-btn',state.loggedIn&&state.caseRecord?.intake?.verified===true);
   enabled('reset-btn',state.loggedIn);
   text('login-badge',state.loggedIn?'已登录 · responder':'未登录');
-  text('credential-count',state.credentials.length+' 把');
+  text('credential-count',state.credentials.filter(c=>!c.revoked).length+' 把有效密钥');
+  const keyList=$('credential-list');keyList.replaceChildren();
+  if(!state.credentials.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='尚未注册安全密钥';keyList.append(empty)}
+  for(const credential of state.credentials){
+    const row=document.createElement('div');row.className='credential-row';
+    const label=document.createElement('span');label.textContent=credential.id+' · '+(credential.deviceType||'authenticator')+(credential.revoked?' · 已撤销':' · 有效');row.append(label);
+    if(!credential.revoked){const revoke=document.createElement('button');revoke.type='button';revoke.className='btn';revoke.textContent='撤销';
+      revoke.addEventListener('click',async()=>{try{if(!confirm('撤销此安全密钥？撤销后它不能再授权新的处置操作。'))return;await post('/api/trust/credentials/'+encodeURIComponent(credential.ref)+'/revoke');await refresh();toast('安全密钥已撤销')}catch(error){showError(error)}});row.append(revoke)}
+    keyList.append(row);
+  }
   text('register-hint',state.loggedIn?'高风险操作需要一把支持用户验证的 FIDO2 安全密钥':'请先登录');
   const c=state.caseRecord;
   if(c){
@@ -56,6 +65,9 @@ function render(){
     text('intake-state',c.intake?.verified?'已从工作台验证并接入（'+new Date(c.intake.at).toLocaleString('zh-CN')+'）｜日志 SHA-256：'+c.intake.logHash.slice(0,16)+'…':'尚未从告警工作台提交验证样本。请返回首页运行规则、人工标记并提交固定样本。');
     text('review-state',c.review?'已复核：'+c.review.decision+' · '+c.review.actor:'尚未人工复核');
     text('action-target',c.ip);
+  }else{
+    text('case-id','—');text('case-risk','—');text('case-ip','—');text('case-title','请先登录并从工作台接入样本');
+    text('intake-state','尚未登录或尚未接入告警。');text('review-state','尚未人工复核');text('action-target','—');$('evidence-list').replaceChildren();
   }
   const a=state.action;
   text('action-badge',a?.status||'未创建');
@@ -63,6 +75,7 @@ function render(){
   enabled('apply-btn',state.loggedIn&&!!c&&c.intake?.verified===true&&c.review?.decision==='confirmed'&&!a);
   enabled('authorize-btn',state.loggedIn&&!!a&&a.status==='pending'&&state.credentials.length>0);
   enabled('cancel-btn',state.loggedIn&&!!a&&a.status==='pending');
+  if(!a){text('execution-result','尚未执行任何操作');$('execution-result').className='result'}
   if(a?.status==='executed'){
     text('execution-result','WebAuthn 用户验证 + 服务端授权已通过。已创建沙盒模拟封禁记录；真实防火墙未发生任何变更。');
     $('execution-result').className='result ok';
@@ -86,7 +99,7 @@ function renderAudit(db){
 async function refresh(){
   const session=await api('/api/trust/session');
   state.loggedIn=!!session.authenticated;state.csrf=session.csrf;
-  if(!state.loggedIn){state.caseRecord=null;state.action=null;state.credentials=[];render();return}
+  if(!state.loggedIn){state.caseRecord=null;state.action=null;state.credentials=[];render();renderAudit({audit:[],sandboxBlocks:[],auditChainValid:true});return}
   const db=await api('/api/trust/state');state.credentials=db.credentials||[];
   state.caseRecord=(db.cases||[]).find(c=>c.id==='SA-DEMO-SQLI-001');
   state.action=(db.actions||[]).find(a=>a.caseId===state.caseRecord?.id&&['pending','executed'].includes(a.status))||null;
