@@ -24,4 +24,4 @@
 
 ## Local test evidence
 
-The source delivery originally recorded 25 passing automated tests. The repository's expanded suite contains 28 tests. Run `npm test` in this directory to reproduce. A passing automated suite is not proof of physical security-key E2E or production security.
+The source delivery originally recorded 25 passing automated tests. The repository's expanded suite contains 29 tests. Run `npm test` in this directory to reproduce. A passing automated suite is not proof of physical security-key E2E or production security.
