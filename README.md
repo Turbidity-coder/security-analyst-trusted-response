@@ -21,7 +21,7 @@ Requirements: Node.js 22+, a modern browser, and a FIDO2 authenticator that supp
 cd demo
 cp .env.example .env
 # Set TRUST_DEMO_PASSWORD to a new local password of at least 12 characters.
-npm install --no-audit --fund=false
+npm ci --ignore-scripts --no-audit --fund=false
 npm run doctor
 npm run check
 npm test
