@@ -12,7 +12,7 @@ The local prototype is deliberately not a production deployment. These are relea
 | Persistence | Local JSON file | Transactional database, migrations, unique constraints, backup/recovery and multi-instance safety |
 | Audit | Local SHA-256 chain | Central append-only/WORM or equivalent controlled retention, access control and independent verification |
 | Tenant isolation | Not implemented in single-user demo | Tenant-scoped queries, credential ownership, authorization and cross-tenant denial tests |
-| Credential lifecycle | Local registration, inventory, and revocation are implemented; key recovery, rotation, multi-user ownership, and enterprise lifecycle management remain incomplete | Revocation, recovery, rotation, duplicate credential handling and user-device inventory |
+| Credential lifecycle | Local registration, inventory, and revocation are implemented; key recovery, rotation, multi-user ownership, and enterprise lifecycle management remain incomplete | Recovery, rotation, multi-user ownership, replacement workflows, and key-recovery testing |
 | Deployment hardening | Loopback-only server | Integrate behind existing application server; HTTPS, CSP, cookie/session policy, rate limits, monitoring and security review |
 | Real response action | Not implemented by design | Separate authorized sandbox adapter first; production action requires a separate change/approval project |
 
