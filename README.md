@@ -59,7 +59,8 @@ The local JSON audit hash chain is tamper-evident for accidental/local edits, no
 | `demo/backend/` | V2 domain, challenge ledger, HTTP server, WebAuthn adapter |
 | `demo/public/` | Local workbench and trusted-response UI |
 | `demo/test/` | V2 automated tests |
-| `demo/docs/` | Integration contract, evidence notes, production gap register |
+| `demo/docs/` | Integration contract, evidence notes, threat model, production gap register |
+| `SECURITY.md` | Security reporting and safe-use policy |
 | `.github/workflows/ci.yml` | Python + Node CI |
 
 ## Provenance
