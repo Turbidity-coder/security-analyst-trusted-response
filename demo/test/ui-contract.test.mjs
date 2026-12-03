@@ -30,4 +30,5 @@ test('trust center exposes credential inventory and explicit revocation control'
  assert.match(html,/id="credential-list"/);
  assert.match(js,/credentials\/.+\/revoke/);
  assert.match(js,/credential\.revoked/);
+ assert.match(js,/state\.credentials\.some\(c=>!c\.revoked\)/);
 });
