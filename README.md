@@ -32,7 +32,7 @@ npm start
 
 Open `http://localhost:8765`. The server refuses non-loopback binding. The fixed sample uses TEST-NET-3 documentation address `203.0.113.77`; the only execution side effect is a local sandbox record.
 
-## Validation
+## Preserved original workbench\n\nThe full original Security Analyst workbench UI is preserved in Brotli-packed chunks under `demo/public/` and served by the local server with a SHA-256-pinned inline script. Run `cd demo && npm run ui:restore` to reconstruct `public/index.html` for editing; after edits run `npm run ui:pack` to refresh the packed asset and CSP manifest.\n\n## Validation
 
 - Agent Skill structure and local-reference validator: `python scripts/validate_skill.py`
 - Local V2 automated tests: `cd demo && npm test`
