@@ -41,11 +41,3 @@ test('logout clears all challenges bound to that browser session',()=>{
   assert.equal(ledger.consume('b',{actorId:'op',sessionId:'session-two',digest:'hash'}),'challenge-b');
 });
 
-test('logout clears all challenges bound to that browser session',()=>{
-  const ledger=new ChallengeLedger();
-  ledger.issue('a',{challenge:'challenge-a',actorId:'op',sessionId:'session-one',digest:'hash'});
-  ledger.issue('b',{challenge:'challenge-b',actorId:'op',sessionId:'session-two',digest:'hash'});
-  ledger.clearSession('session-one');
-  assert.throws(()=>ledger.consume('a',{actorId:'op',sessionId:'session-one',digest:'hash'}),errorIs('CHALLENGE_EXPIRED_OR_USED'));
-  assert.equal(ledger.consume('b',{actorId:'op',sessionId:'session-two',digest:'hash'}),'challenge-b');
-});
