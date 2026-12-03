@@ -37,3 +37,9 @@ jobs:
         run: npm --prefix demo run check
       - name: Run V2 domain, HTTP and UI regression tests
         run: npm --prefix demo test
+      - name: Install Chromium for WebAuthn browser test
+        working-directory: demo
+        run: npx playwright install --with-deps chromium
+      - name: Run complete browser workflow with virtual FIDO2 authenticator
+        working-directory: demo
+        run: npm run test:e2e
