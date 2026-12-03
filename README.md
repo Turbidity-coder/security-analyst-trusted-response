@@ -62,6 +62,7 @@ The local JSON audit hash chain is tamper-evident for accidental/local edits, no
 | `demo/public/` | Local workbench and trusted-response UI |
 | `demo/test/` | V2 automated tests |
 | `demo/docs/` | Integration contract, evidence notes, threat model, production gap register |
+| `docs/SOURCE_DISCOVERY.md` | Original ChatGPT Sites source location, archived snapshot, and safe-import gates |
 | `SECURITY.md` | Security reporting and safe-use policy |
 | `.github/workflows/ci.yml` | Python + Node CI |
 
