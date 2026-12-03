@@ -23,6 +23,7 @@ The server validates the exact synthetic sample. Browser-provided risk, role, an
 | POST | `/api/trust/actions/{id}/auth-options` | Session + CSRF + action binding + registered credential |
 | POST | `/api/trust/actions/{id}/authorize` | One-use session-bound challenge + verified WebAuthn assertion |
 | POST | `/api/trust/actions/{id}/cancel` | Session + CSRF + initiating responder |
+| POST | `/api/trust/credentials/{credentialRef}/revoke` | Session + CSRF + credential owner; revocation is retained in audit |
 | POST | `/api/trust/demo/reset` | Loopback-only + session + CSRF + password confirmation |
 
 ## Security invariants
