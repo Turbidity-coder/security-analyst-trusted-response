@@ -7,7 +7,7 @@ This app is the runnable application prototype accompanying the repository's Evi
 Use Node.js 22+. Copy `.env.example` to `.env`, replace the local demo password with a unique 12+ character value, then:
 
 ```bash
-npm install --no-audit --fund=false
+npm ci --ignore-scripts --no-audit --fund=false
 npm run doctor
 npm run check
 npm test
