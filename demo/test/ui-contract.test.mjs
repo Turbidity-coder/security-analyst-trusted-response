@@ -24,3 +24,10 @@ test('both pages use external scripts and same-origin assets',()=>{
  assert.doesNotMatch(workbench,/<script>[^<]/i);
  assert.doesNotMatch(trust,/<script>[^<]/i);
 });
+
+test('trust center exposes credential inventory and explicit revocation control',()=>{
+ const html=read('trust.html'),js=read('trust.js');
+ assert.match(html,/id="credential-list"/);
+ assert.match(js,/credentials\/.+\/revoke/);
+ assert.match(js,/credential\.revoked/);
+});
