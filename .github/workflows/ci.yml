@@ -2,7 +2,7 @@ name: Validate Skill and Trusted Response
 
 on:
   push:
-    branches: [main, "integrate/**"]
+    branches: [main, "integrate/**", "chore/**"]
   pull_request:
   workflow_dispatch:
 
