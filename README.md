@@ -37,7 +37,7 @@ Open `http://localhost:8765`. The server refuses non-loopback binding. The fixed
 - JavaScript syntax checks: `cd demo && npm run check`
 - GitHub Actions runs both validation suites on pushes and pull requests.
 
-The V2 suite currently contains 29 tests covering the domain state machine, role gates, review gates, challenge expiry/replay/session binding, operation binding, HTTP contract, UI handoff, and sandbox audit behavior. These tests do **not** constitute a live hardware-key E2E test or a production security certification.
+The V2 suite currently contains 32 tests covering the domain state machine, role gates, review gates, challenge expiry/replay/session binding, credential revocation, operation binding, HTTP contract, UI handoff, and sandbox audit behavior. These tests do **not** constitute a live hardware-key E2E test or a production security certification.
 
 ## Security boundaries and honest status
 
