@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>可信处置中心 · Security Analyst</title>
+<link rel="stylesheet" href="trust.css">
+<script src="trust.js" type="module" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="wrap top-inner">
+<a href="/index.html#workbench" class="brand"><img src="assets/iris-mark-dark.svg" alt="鸢尾花" width="36" height="36"><span>Security Analyst <small>TRUSTED RESPONSE · 可信处置中心</small></span></a>
+<div class="nav"><a href="/index.html#workbench">告警工作台</a><button type="button" id="theme-toggle">◐ 切换主题</button></div>
+</div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">TRUST CENTER / SECURITY ANALYST</div><h1>从告警判断，<br>走向可信响应。</h1>
+<p>关键操作不是模型的自动命令。只有经过人工复核、绑定具体操作的 WebAuthn/FIDO2 身份验证和服务端权限校验，系统才允许完成隔离沙盒内的模拟处置，并生成可回溯审计记录。</p>
+<div class="note"><strong>当前为隔离沙盒演示。</strong>不调用真实防火墙、不封禁互联网 IP、不修改实际设备策略。仅使用服务端验证的固定合成告警。</div></section>
+<section class="flow" aria-label="五段闭环"><div><b>01</b><span>告警证据</span></div><div><b>02</b><span>人工复核</span></div><div><b>03</b><span>操作申请</span></div><div><b>04</b><span>安全密钥</span></div><div><b>05</b><span>处置 / 审计</span></div></section>
+<section class="layout">
+<div class="maincol">
+<article class="panel" id="login-panel"><div class="panel-heading"><div><div class="eyebrow">SECURE SESSION</div><h2>演示操作员登录</h2></div><span id="login-badge" class="badge">未登录</span></div>
+<p>仅本机演示使用预先设置的密码登录。线上部署必须复用现有网站的会话与权限系统，不能直接开放这个开发登录接口。</p>
+<div class="actions"><input id="dev-password" type="password" autocomplete="current-password" placeholder="本机 TRUST_DEMO_PASSWORD" aria-label="演示登录密码"><button id="login-btn" class="btn primary">登录</button><button id="logout-btn" class="btn" disabled>退出</button></div></article>
+<article class="panel"><div class="panel-heading"><div><div class="eyebrow">KEY ENROLLMENT</div><h2>注册 FIDO2 安全密钥</h2></div><span id="credential-count" class="badge">0 把</span></div>
+<p>注册完成后，高风险处置必须通过安全密钥进行<strong>用户验证（UV）</strong>。演示优先要求跨平台认证器；系统不采集指纹。</p>
+<div class="actions"><button id="register-btn" class="btn primary" disabled>注册安全密钥</button><span id="register-hint" class="caption">请先登录</span></div></article>
+<article class="panel" id="case-panel"><div class="panel-heading"><div><div class="eyebrow">SERVER-ISSUED CASE</div><h2>高风险告警 · 证据审核</h2></div><span class="badge warn">固定沙盒样本</span></div>
+<div class="alert-head"><div><small>事件编号</small><strong id="case-id">—</strong></div><div><small>风险级别</small><strong id="case-risk">—</strong></div><div><small>来源 IP</small><strong id="case-ip">—</strong></div></div>
+<h3 id="case-title">加载中…</h3>
+<div id="intake-state" class="hint" role="status">尚未从告警工作台提交经验证的样本。请先回到告警工作台运行规则并人工标记。</div>
+<div class="actions"><a class="btn" href="/index.html#workbench">① 返回告警工作台导入样本 ↗</a></div>
+<ul id="evidence-list" class="evidence"></ul><div class="hint">证据纪律：一个 HTTP 403 响应不足以证明攻击成功或已完成拦截。</div>
+<label for="review-decision">复核判断</label><select id="review-decision"><option value="confirmed">确认存在高风险尝试（未断言成功）</option><option value="needs_evidence">证据不足，待补充</option><option value="false_positive">疑似误报，拒绝处置</option></select>
+<label for="review-note">人工复核理由（不少于12字）</label><textarea id="review-note" rows="3" placeholder="例如：请求含注入特征；403不证明攻击成功，处置申请仅用于验证身份授权链路。"></textarea>
+<div class="actions"><button id="review-btn" class="btn primary" disabled>保存人工复核</button><span id="review-state" class="caption">尚未人工复核</span></div></article>
+<article class="panel" id="action-panel"><div class="panel-heading"><div><div class="eyebrow">STEP-UP AUTHORIZATION</div><h2>关键操作申请与安全密钥</h2></div><span id="action-badge" class="badge">未创建</span></div>
+<p>执行目标由服务端固定，浏览器不能任意修改 IP、动作类型或风险等级。一次性挑战绑定 action、操作者、浏览器会话和证据摘要。</p>
+<div class="operation"><span>操作</span><strong>模拟封禁测试 IP</strong><span>目标</span><strong id="action-target">—</strong><span>安全边界</span><strong>隔离沙盒；无真实网络副作用</strong></div>
+<div class="actions"><button id="apply-btn" class="btn primary" disabled>创建处置申请</button><button id="authorize-btn" class="btn highlight" disabled>使用安全密钥授权并模拟执行</button><button id="cancel-btn" class="btn" disabled>取消申请</button></div>
+<div class="binding"><small>已绑定操作摘要 (SHA-256)</small><code id="action-digest">等待创建处置申请</code></div>
+<div id="execution-result" class="result" aria-live="polite">尚未执行任何操作</div></article>
+</div>
+<aside class="sidecol"><article class="panel sticky"><div class="panel-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h2>可信留痕</h2></div><button id="refresh-btn" class="btn">刷新</button></div>
+<p>追溯人工结论、操作申请、密钥验证、授权结果和沙盒执行记录。失败或拒绝也会记录。</p>
+<div id="audit-list" class="audit"><div class="empty">请先登录以查看审计记录</div></div>
+<h3>沙盒处置结果</h3><div id="sandbox-list" class="audit"><div class="empty">暂无沙盒处置</div></div>
+<p class="caption">本地哈希链仅用于检测本地记录遭改动，不能代替生产级不可篡改审计系统。</p>
+<hr><h3>演示重置</h3><p class="caption">仅限本机沙盒：清除模拟处置状态，保留审计历史；下一轮必须从告警工作台重新导入。</p>
+<input id="reset-password" type="password" autocomplete="off" placeholder="确认本机演示密码" aria-label="重置沙盒的演示密码"><div class="actions"><button id="reset-btn" class="btn" disabled>重置沙盒演示</button></div>
+</article></aside>
+</section>
+<footer>Security Analyst · Evidence First · 可信响应工程原型 · 无生产封禁能力</footer>
+<div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+</main></body></html>
