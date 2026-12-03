@@ -4,7 +4,7 @@ The local prototype is deliberately not a production deployment. These are relea
 
 | Gate | Current state | Required closure evidence |
 |---|---|---|
-| Original hosted website source | Not present in this repository | Identify the authoritative source repo and map its current routes/components before adapting UI |
+| Original hosted website source | **Located outside this repository.** The original app is a ChatGPT Sites project backed by a project-scoped Cloudflare Artifact Git repository. A newer owner-held source snapshot (2026-11-12) matches the site's project metadata and contains the full app/API/test tree; it has not been mirrored here. | Compare the owner-held snapshot with the last recorded hosted deployment; remove platform-private runtime metadata and raw validation artifacts; confirm project license and third-party notices; then port the supported application source into a reproducible public repository and test it before deployment |
 | Real identity and roles | Local single-operator demo password | Reuse the site's server-validated SSO/session; derive user, role, and tenant server-side |
 | Trusted event ingestion | Fixed synthetic sample only | Ingest a server-side event ID and immutable evidence record; never trust browser-supplied severity/IP |
 | WebAuthn cryptographic adapter | Implemented with SimpleWebAuthn 13.3.3; GitHub CI runs a Chromium WebAuthn E2E with a virtual authenticator | Install dependency, run browser ceremony on the intended HTTPS origin, test an actual USB/NFC key with UV on the intended HTTPS origin |
