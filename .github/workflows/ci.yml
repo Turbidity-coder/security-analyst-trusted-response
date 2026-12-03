@@ -24,7 +24,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   trusted-response:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Set up Node.js
@@ -45,7 +45,7 @@ jobs:
           ./node_modules/.bin/playwright --version
       - name: Install Chromium for WebAuthn browser test
         working-directory: demo
-        run: ./node_modules/.bin/playwright install chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
       - name: Run complete browser workflow with virtual FIDO2 authenticator
         working-directory: demo
         run: npm run test:e2e
