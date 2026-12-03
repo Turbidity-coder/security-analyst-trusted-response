@@ -32,7 +32,13 @@ jobs:
         with:
           node-version: "22"
       - name: Install demo dependencies
-        run: npm install --prefix demo --package-lock=false --ignore-scripts --no-audit --fund=false
+        run: npm install --prefix demo --ignore-scripts --no-audit --fund=false
+      - name: Upload generated npm lockfile for reproducibility
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-package-lock
+          path: demo/package-lock.json
+          if-no-files-found: error
       - name: Run JavaScript syntax checks
         run: npm --prefix demo run check
       - name: Run V2 domain, HTTP and UI regression tests
