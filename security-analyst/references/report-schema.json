@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/security-analyst/report.schema.json",
+  "title": "Security Analyst Evidence-First Report",
+  "type": "object",
+  "required": ["case_id", "scope", "summary", "observations", "evidence", "severity", "confidence", "five_question_gate", "limitations", "recommended_next_steps", "actions_taken"],
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "scope": {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "items": {"type": "string"}}, "time_window": {"type": ["string", "null"]}, "authorization_context": {"type": ["string", "null"]}}},
+    "summary": {"type": "string"},
+    "observations": {"type": "array", "items": {"type": "object", "required": ["statement", "evidence_ids"], "properties": {"statement": {"type": "string"}, "evidence_ids": {"type": "array", "items": {"type": "string"}}}}},
+    "evidence": {"type": "array", "items": {"type": "object", "required": ["evidence_id", "source", "observation", "reliability"], "properties": {"evidence_id": {"type": "string"}, "source": {"type": "string"}, "source_locator": {"type": ["string", "null"]}, "observed_at_raw": {"type": ["string", "null"]}, "timezone": {"type": ["string", "null"]}, "observation": {"type": "string"}, "reliability": {"enum": ["high", "medium", "low", "unknown"]}, "limitations": {"type": "array", "items": {"type": "string"}}}}},
+    "severity": {"type": "object", "required": ["level", "rationale"], "properties": {"level": {"enum": ["critical", "high", "medium", "low", "informational", "undetermined"]}, "rationale": {"type": "string"}}},
+    "confidence": {"type": "object", "required": ["level", "rationale"], "properties": {"level": {"enum": ["high", "medium", "low", "undetermined"]}, "rationale": {"type": "string"}}},
+    "five_question_gate": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "object", "required": ["question", "status", "evidence_ids"], "properties": {"question": {"type": "string"}, "status": {"enum": ["supported", "partially_supported", "unknown"]}, "evidence_ids": {"type": "array", "items": {"type": "string"}}}}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "recommended_next_steps": {"type": "array", "items": {"type": "string"}},
+    "actions_taken": {"type": "array", "items": {"type": "string"}, "description": "Use an empty array when no action was executed. This skill does not execute response actions."}
+  },
+  "additionalProperties": false
+}
