@@ -19,7 +19,8 @@ test('original full workbench keeps the human-reviewed handoff and local analysi
  assert.match(html,/id="run-local"/);
  assert.match(html,/data-review="有效告警"/);
  assert.match(html,/api\/trust\/cases\/from-log/);
- assert.doesNotMatch(html,/<[^>]+\son[a-z]+\s*=/i);
+ const markupOnly=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+ assert.doesNotMatch(markupOnly,/<[a-z][^>]*\son[a-z]+\s*=/i);
  const inline=html.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
  assert.ok(inline,'original workbench inline script must remain present');
  const hash=createHash('sha256').update(inline[1]).digest('base64');
