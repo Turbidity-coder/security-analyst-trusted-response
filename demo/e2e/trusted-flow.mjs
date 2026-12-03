@@ -57,10 +57,11 @@ try{
   await page.waitForFunction(()=>document.querySelector('#credential-count')?.textContent.includes('1'),{timeout:30000});
 
   await page.goto(origin+'/');
-  await page.locator('#run-analysis').click();
-  await page.locator('#manual-review').selectOption({label:'有效告警'});
-  await page.locator('#submit-alert').click();
-  await page.waitForURL('**/trust.html');
+  await page.locator('[data-sample="sqli"]').click();
+  await page.locator('#run-local').click();
+  await page.locator('[data-review="有效告警"]').click();
+  await page.locator('#trusted-response-from-alert').click();
+  await page.waitForURL('**/trust.html?case=*');
   await page.locator('#review-note').fill(reviewNote);
   await page.locator('#review-btn').click();
   await page.waitForFunction(()=>document.querySelector('#review-state')?.textContent.includes('confirmed'));
