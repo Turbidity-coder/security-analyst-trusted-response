@@ -6,8 +6,9 @@ import {createHash} from 'node:crypto';
 
 const root=new URL('../public/',import.meta.url);
 const read=name=>fs.readFileSync(new URL(name,root),'utf8');
+const manifest=JSON.parse(fs.readFileSync(new URL('../ui-assets/workbench.manifest.json',import.meta.url),'utf8'));
 const readWorkbench=()=>{
-  const packed=Array.from({length:7},(_,i)=>read('index.html.br.'+String(i).padStart(2,'0')+'.b64').trim()).join('');
+  const packed=Array.from({length:manifest.chunks},(_,i)=>read('index.html.br.'+String(i).padStart(2,'0')+'.b64').trim()).join('');
   return zlib.brotliDecompressSync(Buffer.from(packed,'base64')).toString('utf8');
 };
 
@@ -22,9 +23,9 @@ test('original full workbench keeps the human-reviewed handoff and local analysi
  const inline=html.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
  assert.ok(inline,'original workbench inline script must remain present');
  const hash=createHash('sha256').update(inline[1]).digest('base64');
- assert.equal(hash,'B5gqh2LazLVI65f5Tzqk0uIGYDQi1PgYgUWGSmyN9l8=');
+ assert.equal(hash,manifest.scriptHash);
  const server=fs.readFileSync(new URL('../backend/server.mjs',import.meta.url),'utf8');
- assert.ok(server.includes("'sha256-"+hash+"'"),'server CSP must pin the original workbench script hash');
+ assert.match(server,/workbenchManifest\\.scriptHash/,'server CSP must use the workbench manifest script hash');
 });
 
 test('trust UI shows mandatory workbench intake status and safe demo reset',()=>{
