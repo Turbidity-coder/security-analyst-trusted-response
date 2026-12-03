@@ -60,3 +60,11 @@ The original source archive must **not** be copied wholesale into this public re
 ## Security note
 
 The source archive was checked for common hard-coded API-key, GitHub-token, Cloudflare-token, bearer-token, and private-key patterns. That preliminary scan found no matches. This is not a full security audit and does not make the raw archive safe to publish; platform metadata, environment-specific validation evidence, and local infrastructure details still require review.
+
+
+## Additional source-quality findings
+
+- The larger archive's `README.md` is stale: it describes a static browser-only Pyodide demonstration, while the actual tree also contains a Next/Vinext application, Cloudflare Worker entrypoint, D1 schema/migrations, server API routes, WebAuthn flows, and an NPU service. Rewrite the README against the inspected implementation before publishing.
+- The archived `package.json` defines development/build/start/lint/database-generation scripts but no single top-level `test` script, despite containing a mixed Python/Node test directory. A reproducible test command and CI matrix need to be added.
+- The source package has no top-level project `LICENSE`. Vendor license notices exist for bundled components, but they do not license the project's own code.
+- A preliminary scan found no common hard-coded API-key, GitHub-token, Cloudflare-token, bearer-token, or private-key patterns. This is only a pattern scan; it is not proof that the archive is safe to publish.
