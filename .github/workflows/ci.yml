@@ -1,8 +1,8 @@
-name: Validate skill
+name: Validate Skill and Trusted Response
 
 on:
   push:
-    branches: [main]
+    branches: [main, "integrate/**"]
   pull_request:
   workflow_dispatch:
 
@@ -10,14 +10,42 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  skill:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Validate skill structure
+      - name: Validate Skill structure and references
         run: python scripts/validate_skill.py
-      - name: Run unit tests
+      - name: Run Skill validator tests
         run: python -m unittest discover -s tests -v
+
+  trusted-response:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install demo dependencies
+        run: npm install --prefix demo --package-lock=false --ignore-scripts --no-audit --fund=false
+      - name: Run JavaScript syntax checks
+        run: npm --prefix demo run check
+      - name: Run V2 domain, HTTP and UI regression tests
+        run: npm --prefix demo test
+      - name: Verify Playwright installation
+        working-directory: demo
+        run: |
+          node -e "console.log(require.resolve('playwright'))"
+          npm ls playwright
+          ./node_modules/.bin/playwright --version
+      - name: Install Chromium for WebAuthn browser test
+        working-directory: demo
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Run complete browser workflow with virtual FIDO2 authenticator
+        working-directory: demo
+        run: npm run test:e2e

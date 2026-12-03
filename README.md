@@ -1,94 +1,74 @@
-# Security Analyst — Evidence First
+# Security Analyst — Evidence First & Trusted Response
 
-**Traceable, uncertainty-aware defensive security triage with human-reviewed response guidance.**
+**Evidence-led defensive triage, human-reviewed response, and FIDO2-gated sandbox actions.**
 
-Security Analyst is a portable, model-agnostic Agent Skill for reviewing supplied WAF, IDS/IPS, EDR, host, authentication, vulnerability-scanner, and network events. It helps an analyst distinguish what the evidence shows from what it merely suggests, document uncertainty, and prepare safe next steps.
+This repository now contains two connected deliverables:
 
-> **Project status:** public workflow prototype. This repository does not contain the original application's private backend, model weights, production telemetry, credentials, or live response integrations. It does not execute containment actions.
+1. **Portable Agent Skill** — evidence ledger, normalization, false-positive review, five-question gate, cautious ATT&CK mapping, report schema, and qualitative evals.
+2. **Runnable local V2 prototype** — alert workbench, trusted-response center, Node.js API, WebAuthn/FIDO2 registration and authorization adapter, one-time operation challenges, sandbox-only state transitions, and audit chain.
 
-## The workflow
+## End-to-end workflow
 
-```text
-Supplied alert / logs
-        │
-        ▼
-Scope & normalize ── preserve raw source and parsing limits
-        │
-        ▼
-Evidence ledger ──── observation / inference / hypothesis
-        │
-        ▼
-Alternative checks ─ benign noise and authorized testing
-        │
-        ▼
-Five-question gate ─ corroboration / sufficiency / false positives
-        │                / impact scope / authorization
-        ▼
-Classification ───── severity and confidence kept separate
-        │
-        ▼
-Traceable report ── recommendations for an authorized human
-```
+`supplied synthetic alert → local rule review → server-verified intake → human decision → action request → FIDO2 user verification → server authorization → sandbox-only result → audit trail`
 
-## What it provides
+The demo is intentionally loopback-only. It never calls a real firewall, EDR, WAF, endpoint, or production network control.
 
-- A structured workflow for normalizing supplied security events without inventing missing fields.
-- An evidence ledger that records provenance, observations, interpretations, reliability, counter-evidence, and gaps.
-- A five-question evidence gate before high-risk conclusions.
-- Separate event classification, severity, and confidence.
-- Guidance for checking benign operational noise and authorized security testing.
-- Cautious MITRE ATT&CK mapping based on observed behavior, not alert labels.
-- A machine-readable incident-report schema and synthetic evaluation prompts.
-- A lightweight, dependency-free validator and GitHub Actions checks.
+## Quick start
 
-## What it does not do
-
-- It does not scan, exploit, access, or modify systems.
-- It does not connect to a SIEM, EDR, WAF, firewall, or endpoint by itself.
-- It does not block IPs, isolate hosts, disable accounts, delete files, or change production controls.
-- It does not treat a rule match, model explanation, IP address, or alert title as proof of compromise.
-- It does not include the original application's private model, runtime, production integrations, customer data, or internal taxonomies.
-
-Recommendations are not authorization. Any disruptive response remains subject to an authorized operator, the organization's change process, and explicit scope/rollback review.
-
-## Install the skill
-
-Copy the `security-analyst/` directory into the skills directory supported by your Agent Skills client. The skill is prompt-and-reference based and has no runtime dependencies.
-
-## Validate locally
-
-Requires Python 3.9+; the validator and tests use only the Python standard library.
+Requirements: Node.js 22+, a modern browser, and a FIDO2 authenticator that supports user verification (PIN or biometric) for the full hardware-key path.
 
 ```bash
-python scripts/validate_skill.py
-python -m unittest discover -s tests -v
+cd demo
+cp .env.example .env
+# Set TRUST_DEMO_PASSWORD to a new local password of at least 12 characters.
+npm install --no-audit --fund=false
+npm run doctor
+npm run check
+npm test
+npx playwright install chromium # optional browser E2E prerequisites
+npm run test:e2e
+npm start
 ```
 
-## Evaluate
+Open `http://localhost:8765`. The server refuses non-loopback binding. The fixed sample uses TEST-NET-3 documentation address `203.0.113.77`; the only execution side effect is a local sandbox record.
 
-The synthetic prompt set is in [`evals/evals.json`](evals/evals.json). These prompts are qualitative probes, not a measured accuracy benchmark and not the original project's private regression suite. Follow [`docs/EVALUATION_PROTOCOL.md`](docs/EVALUATION_PROTOCOL.md) and score outputs using [`docs/EVALUATION_RUBRIC.md`](docs/EVALUATION_RUBRIC.md). Do not publish an accuracy percentage without a defined, repeatable evaluation protocol and recorded results.
+## Validation
+
+- Agent Skill structure and local-reference validator: `python scripts/validate_skill.py`
+- Local V2 automated tests: `cd demo && npm test`
+- JavaScript syntax checks: `cd demo && npm run check`
+- GitHub Actions runs both validation suites on pushes and pull requests.
+
+The V2 suite currently contains 32 tests covering the domain state machine, role gates, review gates, challenge expiry/replay/session binding, credential revocation, operation binding, HTTP contract, UI handoff, and sandbox audit behavior. GitHub Actions also runs a Chromium browser E2E using a CDP virtual FIDO2 authenticator. This validates the browser/API ceremony, but it is not a physical USB/NFC key test or a production security certification.
+
+## Security boundaries and honest status
+
+- **Implemented in this repository:** local sandbox workflow, fixed synthetic event intake, human review gate, action binding, FIDO2/WebAuthn server verification adapter, CSRF/Origin checks, loopback-only demo login/reset, and audit hash-chain verification.
+- **Fail-closed when the WebAuthn package is unavailable:** registration and authorization do not silently bypass key verification.
+- **Not completed:** physical USB/NFC security-key browser E2E, deployment to the original hosted website, integration with its real identity/session service, production database/transaction handling, tenant isolation, and production audit retention.
+- **Not included:** original model weights, production telemetry, customer logs, credentials, real response integrations, or private 23-category taxonomy.
+
+The local JSON audit hash chain is tamper-evident for accidental/local edits, not WORM storage or an enterprise-grade immutable audit service. Severity and confidence remain separate. An alert label or HTTP 403 is not proof of successful compromise.
 
 ## Repository map
 
 | Path | Purpose |
 |---|---|
-| `security-analyst/SKILL.md` | Main skill instructions and workflow |
-| `security-analyst/references/` | Normalization, evidence, noise, ATT&CK, report, and response-safety guidance |
-| `evals/` | Synthetic evaluation prompts and evaluation notes |
-| `scripts/validate_skill.py` | Dependency-free structure and reference validator |
-| `tests/` | Validator regression tests |
-| `docs/` | Architecture, provenance, evaluation, portfolio, and release guidance |
+| `security-analyst/` | Agent Skill entrypoint and references |
+| `evals/` | Synthetic qualitative prompts |
+| `scripts/validate_skill.py` | Dependency-free Skill validator |
+| `tests/` | Skill validator tests |
+| `demo/backend/` | V2 domain, challenge ledger, HTTP server, WebAuthn adapter |
+| `demo/public/` | Local workbench and trusted-response UI |
+| `demo/test/` | V2 automated tests |
+| `demo/docs/` | Integration contract, evidence notes, threat model, production gap register |
+| `SECURITY.md` | Security reporting and safe-use policy |
+| `.github/workflows/ci.yml` | Python + Node CI |
 
-## Project background and provenance
+## Provenance
 
-This public workflow is an extraction from the broader **Security Analyst Skill / Intelligent Security Analysis and Trusted Response** student project. The original prototype explored log parsing, rule-based filtering, threat-category mapping, five-question evidence review, human review, authorization, sandbox simulation, and audit-oriented reporting. The project received an Excellence Award at the national final of the 9th China Collegiate Computing Contest — Artificial Intelligence Creative Competition (Ascend Track, 2026).
+The V2 prototype is based on the project owner's earlier local delivery package. Historical local validation recorded 25 passing tests; this repository strengthens operation binding and adds three additional tests. The original project's award and prototype history are described in `docs/PROVENANCE.md`. Historical test results must not be presented as production readiness.
 
-The public skill intentionally does **not** reproduce the original private 23-category threat taxonomy or internal noise taxonomy, nor does it claim that the original application's integrations are included here. Historical prototype test results are described with their limits in [`docs/PROVENANCE.md`](docs/PROVENANCE.md); they are not results for this repository's synthetic eval set.
+## License
 
-## License status
-
-**No license has been selected or applied.** Public visibility on GitHub is not an open-source license. See [`LICENSE_DECISION.md`](LICENSE_DECISION.md). Do not redistribute, sublicense, or incorporate this package into another product as if it were Apache-2.0, MIT, or otherwise licensed until the project owner confirms the license.
-
-## Contributing
-
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Contributions should use synthetic data, preserve evidence provenance, and avoid adding credentials, production logs, private taxonomies, or unsupported performance/security claims.
+No license has been selected. Public visibility does not grant downstream reuse rights. See `LICENSE_DECISION.md`.
