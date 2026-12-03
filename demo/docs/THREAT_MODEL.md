@@ -19,7 +19,7 @@ The local demo contains a static workbench, a Trust Center UI, a loopback-only N
 - The local operating system and local project files are trusted for this demonstration; a local administrator or process compromise is out of scope.
 - The demo password is a local development credential, not an identity provider.
 - The fixed event and IP are synthetic/documentation-only.
-- Physical authenticator security depends on the browser, authenticator, operating system, and the WebAuthn implementation.
+- Physical authenticator security depends on the browser, authenticator, operating system, and the WebAuthn implementation. CI exercises the protocol using a Chromium virtual authenticator; it does not certify physical hardware.
 
 ## Threats and controls
 
