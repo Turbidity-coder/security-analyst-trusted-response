@@ -8,6 +8,9 @@ export class ChallengeLedger {
     if(!Number.isFinite(ttlMs)||ttlMs<=0||ttlMs>120000)throw new DomainError('INVALID_CHALLENGE_TTL',400);
     this.rows.set(key,{challenge,actorId,sessionId,digest,expires:this.now()+ttlMs});
   }
+  clearSession(sessionId){
+    for(const [key,row] of this.rows)if(row.sessionId===sessionId)this.rows.delete(key);
+  }
   consume(key,{actorId,sessionId,digest}){
     const row=this.rows.get(key);this.rows.delete(key);
     if(!row)throw new DomainError('CHALLENGE_EXPIRED_OR_USED',409);
