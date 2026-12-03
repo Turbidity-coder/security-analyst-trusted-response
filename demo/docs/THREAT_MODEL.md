@@ -35,7 +35,7 @@ The local demo contains a static workbench, a Trust Center UI, a loopback-only N
 | Unauthorized credential reuse | Credential ownership check and revoked-key exclusion | No enterprise key recovery, device attestation policy, or multi-tenant model |
 | WebAuthn downgrade | User verification required; missing library fails closed | Physical USB/NFC browser E2E not yet completed |
 | Public exposure of backend source | Static server serves only the public directory; non-loopback bind rejected | Reverse-proxy deployment is intentionally unsupported |
-| UI script injection | DOM updates use textContent; same-origin CSP without unsafe-inline | No full third-party browser audit |
+| UI script injection | Original workbench inline script is SHA-256 pinned; no inline event handlers; Trust Center scripts are external; legacy inline styles are allowed only on the preserved workbench | No full third-party browser audit |
 | Audit record modification | SHA-256 hash chain checked on startup and shown in state | Local file owner can rewrite the entire chain; not WORM storage |
 | Real network side effect | No firewall/EDR adapter exists; only TEST-NET-3 sandbox record | Production response requires a separately authorized project |
 
