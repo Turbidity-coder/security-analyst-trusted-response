@@ -7,7 +7,7 @@ The local prototype is deliberately not a production deployment. These are relea
 | Original hosted website source | Not present in this repository | Identify the authoritative source repo and map its current routes/components before adapting UI |
 | Real identity and roles | Local single-operator demo password | Reuse the site's server-validated SSO/session; derive user, role, and tenant server-side |
 | Trusted event ingestion | Fixed synthetic sample only | Ingest a server-side event ID and immutable evidence record; never trust browser-supplied severity/IP |
-| WebAuthn cryptographic adapter | Implemented with SimpleWebAuthn 13.2.2 | Install dependency, run browser ceremony on the intended HTTPS origin, test an actual USB/NFC key with UV |
+| WebAuthn cryptographic adapter | Implemented with SimpleWebAuthn 13.2.2; GitHub CI runs a Chromium WebAuthn E2E with a virtual authenticator | Install dependency, run browser ceremony on the intended HTTPS origin, test an actual USB/NFC key with UV on the intended HTTPS origin |
 | Challenge state | In-memory, one process | Shared transactional store; atomic single-use consume under concurrent requests |
 | Persistence | Local JSON file | Transactional database, migrations, unique constraints, backup/recovery and multi-instance safety |
 | Audit | Local SHA-256 chain | Central append-only/WORM or equivalent controlled retention, access control and independent verification |
