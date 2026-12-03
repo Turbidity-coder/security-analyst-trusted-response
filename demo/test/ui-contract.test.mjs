@@ -25,7 +25,7 @@ test('original full workbench keeps the human-reviewed handoff and local analysi
  const hash=createHash('sha256').update(inline[1]).digest('base64');
  assert.equal(hash,manifest.scriptHash);
  const server=fs.readFileSync(new URL('../backend/server.mjs',import.meta.url),'utf8');
- assert.match(server,/workbenchManifest\\.scriptHash/,'server CSP must use the workbench manifest script hash');
+ assert.match(server,/workbenchManifest\.scriptHash/,'server CSP must use the workbench manifest script hash');
 });
 
 test('trust UI shows mandatory workbench intake status and safe demo reset',()=>{
