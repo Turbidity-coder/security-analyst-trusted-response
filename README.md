@@ -25,6 +25,8 @@ npm install --no-audit --fund=false
 npm run doctor
 npm run check
 npm test
+npx playwright install chromium # optional browser E2E prerequisites
+npm run test:e2e
 npm start
 ```
 
