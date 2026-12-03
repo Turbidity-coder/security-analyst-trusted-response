@@ -1,0 +1,17 @@
+{
+  "name": "security-analyst-trusted-response-demo",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Loopback-only Security Analyst trusted response and FIDO2 sandbox prototype",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "start": "node --env-file=.env backend/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "doctor": "node backend/doctor.mjs",
+    "check": "node --check backend/server.mjs && node --check backend/core.mjs && node --check backend/challenge.mjs && node --check backend/webauthn.mjs && node --check backend/doctor.mjs && node --check public/workbench.js && node --check public/trust.js"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "13.2.2"
+  }
+}
