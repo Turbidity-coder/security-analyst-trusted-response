@@ -41,7 +41,9 @@ catch(e){
   else throw new Error('TRUST_DATA_CORRUPTED: refusing to start with unreadable or invalid persisted state',{cause:e});
 }
 const domain=new TrustDomain(data.domain?.version===1?data.domain:undefined);
-const credentials=Array.isArray(data.credentials)?data.credentials:[];
+const credentials=data.credentials===undefined?[]:data.credentials;
+if(!Array.isArray(credentials)||credentials.some(c=>!c||typeof c.id!=='string'||typeof c.publicKey!=='string'||typeof c.owner!=='string'))throw new Error('TRUST_CREDENTIAL_STORE_INVALID: refusing to start with malformed credential records');
+for(const credential of credentials)if(!credential.ref)credential.ref=randomBytes(18).toString('base64url');
 if(!domain.verifyAudit())throw new Error('AUDIT_CHAIN_INVALID: refusing to start a sandbox with corrupted audit history');
 
 const persist=()=>{
@@ -64,7 +66,7 @@ function session(req){
   const sid=raw.split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
   const s=sid?sessions.get(sid):null;
   if(s&&s.expires>Date.now())return s;
-  if(sid)sessions.delete(sid);
+  if(sid){sessions.delete(sid);enrollmentChallenges.delete(sid);actionChallenges.clearSession(sid)}
   return null;
 }
 function verifyCsrf(req,s){
@@ -110,7 +112,7 @@ function bodyJson(req){
     req.on('error',error=>{if(!settled){settled=true;reject(error)}});
   });
 }
-function publicCredential(c){return {id:c.id.slice(0,14)+'…',deviceType:c.deviceType,backedUp:c.backedUp}}
+function publicCredential(c){return {ref:c.ref,id:c.id.slice(0,14)+'…',deviceType:c.deviceType,backedUp:c.backedUp,revoked:!!c.revokedAt}}
 function sanitizeAction(a){
   return {...a,authorization:a.authorization?{
     method:a.authorization.method,actor:a.authorization.actor,at:a.authorization.at,
@@ -217,13 +219,21 @@ async function handleApi(req,res,url){
       expectedOrigin:trustOrigin,rpID
     });
     must(!credentials.some(item=>item.id===credential.id),'ALREADY_REGISTERED',409);
-    credential.owner=actor.id;
+    credential.owner=actor.id;credential.ref=rand();
     credentials.push(credential);
     domain.log('CREDENTIAL_REGISTERED',actor,{
       credentialId:credential.id.slice(0,14)+'…',deviceType:credential.deviceType
     });
     persist();
     return write(res,200,{ok:true,registered:publicCredential(credential)});
+  }
+  const credentialRevokeMatch=p.match(/^\/api\/trust\/credentials\/([\w-]+)\/revoke$/);
+  if(credentialRevokeMatch&&method==='POST'){
+    const credential=credentials.find(item=>item.ref===credentialRevokeMatch[1]&&item.owner===actor.id&&!item.revokedAt);
+    must(credential,'CREDENTIAL_NOT_FOUND_OR_REVOKED',404);
+    credential.revokedAt=new Date().toISOString();
+    domain.log('CREDENTIAL_REVOKED',actor,{credentialRef:credential.ref,credentialId:credential.id.slice(0,14)+'…'});
+    persist();return write(res,200,{ok:true,credential:publicCredential(credential)});
   }
   const reviewMatch=p.match(/^\/api\/trust\/cases\/([\w-]+)\/review$/);
   if(reviewMatch&&method==='POST'){
@@ -240,7 +250,7 @@ async function handleApi(req,res,url){
   const optionMatch=p.match(/^\/api\/trust\/actions\/([\w-]+)\/auth-options$/);
   if(optionMatch&&method==='POST'){
     const action=domain.ensureAuthorizable(actor,optionMatch[1]);
-    const mine=credentials.filter(item=>item.owner===actor.id);
+    const mine=credentials.filter(item=>item.owner===actor.id&&!item.revokedAt);
     must(mine.length>0,'NO_REGISTERED_SECURITY_KEY',409);
     const {authOptions}=await webauthnProvider();
     const options=await authOptions({rpID,credentials:mine});
@@ -259,7 +269,7 @@ async function handleApi(req,res,url){
       actorId:actor.id,sessionId:current.sid,digest:action.boundDigest
     });
     const body=await bodyJson(req);
-    const credential=credentials.find(item=>item.id===body.assertion?.id&&item.owner===actor.id);
+    const credential=credentials.find(item=>item.id===body.assertion?.id&&item.owner===actor.id&&!item.revokedAt);
     must(credential,'UNKNOWN_CREDENTIAL',403);
     const {authVerify}=await webauthnProvider();
     const verified=await authVerify({
